@@ -80,7 +80,7 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
 
           <button
             onClick={onSignIn}
-            className="shrink-0 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-blue-700 hover:bg-blue-700 hover:text-white hover:shadow-lg"
+            className="shrink-0 rounded-xl border border-blue-700 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-700 hover:text-white hover:shadow-lg"
           >
             Portal sign in
           </button>
@@ -90,15 +90,15 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
       <main>
         <section
           id="home"
-          className="relative isolate overflow-hidden bg-gradient-to-br from-blue-50 via-white to-sky-50"
+          className="relative isolate overflow-hidden bg-gradient-to-br from-blue-50 via-white to-blue-50"
         >
           <div className="pointer-events-none absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-blue-100/70 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-sky-100/60 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-blue-100/60 blur-3xl" />
 
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-4 py-2 text-sm font-semibold text-blue-800 shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-blue-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-blue-700" />
                 A school community built for growth
               </div>
 
@@ -116,14 +116,14 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <button
                   onClick={onAdmissions}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-4 font-semibold text-white shadow-lg shadow-blue-700/20 transition hover:-translate-y-0.5 hover:bg-blue-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-4 font-semibold text-white shadow-lg shadow-blue-700/20 transition hover:-translate-y-0.5 hover:brightness-95"
                 >
                   Apply for admission <span aria-hidden="true">→</span>
                 </button>
 
                 <button
                   onClick={onSignIn}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-4 font-semibold text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-700 bg-white px-6 py-4 font-semibold text-blue-700 shadow-sm transition hover:bg-blue-50"
                 >
                   Portal sign in
                 </button>
@@ -146,9 +146,9 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
             </div>
 
             <div className="relative">
-              <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-blue-200/60 to-sky-100/50 blur-xl" />
+              <div className="absolute -inset-4 rounded-[2rem] bg-blue-100/70 blur-xl" />
 
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-blue-100 bg-white p-5 shadow-2xl shadow-blue-950/10 sm:p-7">
+              <div className="relative overflow-hidden rounded-[1.75rem] border border-blue-100 bg-white p-5 shadow-2xl shadow-blue-900/10 sm:p-7">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                     Welcome to
@@ -165,14 +165,14 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
                   className="mt-5 h-48 w-full rounded-2xl object-cover transition-opacity duration-500 sm:h-56"
                 />
 
-                <div className="mt-5 rounded-2xl bg-gradient-to-br from-blue-700 to-blue-600 p-6 text-white">
-                  <p className="text-sm font-medium text-blue-100">
+                <div className="mt-5 rounded-2xl bg-blue-700 p-6 text-white">
+                  <p className="text-sm font-medium text-white/90">
                     Growing with knowledge
                   </p>
                   <p className="mt-2 text-2xl font-bold">
                     Learning today. Leading tomorrow.
                   </p>
-                  <p className="mt-3 text-sm leading-6 text-blue-100">
+                  <p className="mt-3 text-sm leading-6 text-white/90">
                     A welcoming environment where every student is encouraged
                     to learn, contribute, and thrive.
                   </p>
@@ -204,7 +204,7 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
         <section id="learning" className="px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-800">
                 The Royal Crest experience
               </p>
               <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -253,7 +253,7 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
               </p>
               <button
                 onClick={onAbout}
-                className="mt-6 inline-flex items-center gap-2 font-semibold text-blue-700 transition hover:gap-3 hover:text-blue-900"
+                className="mt-6 inline-flex items-center gap-2 font-semibold text-blue-700 transition hover:gap-3"
               >
                 Discover our school <span aria-hidden="true">→</span>
               </button>
@@ -264,20 +264,20 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
         <section className="px-5 py-16 sm:px-8">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-3xl bg-blue-700 px-7 py-10 text-white shadow-xl shadow-blue-900/10 sm:px-12 sm:py-12 md:flex-row md:items-center">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-blue-100">
+              <p className="text-sm font-semibold uppercase tracking-widest text-white/90">
                 Royal Crest International School
               </p>
               <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
                 We look forward to welcoming you
               </h2>
-              <p className="mt-3 max-w-2xl leading-7 text-blue-100">
+              <p className="mt-3 max-w-2xl leading-7 text-white/90">
                 Learn more about our school or explore the admissions process.
               </p>
             </div>
 
             <button
               onClick={onAdmissions}
-              className="shrink-0 rounded-xl bg-white px-6 py-4 font-bold text-blue-800 transition hover:bg-blue-50"
+              className="shrink-0 rounded-xl bg-white px-6 py-4 font-bold text-blue-700 transition hover:bg-blue-50"
             >
               Apply for admission →
             </button>
@@ -291,12 +291,12 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
             <h2 className="text-lg font-bold">
               Royal Crest International School
             </h2>
-            <p className="mt-2 text-sm leading-6 text-blue-100">
+            <p className="mt-2 text-sm leading-6 text-white/90">
               14 School Road, Ilorin, Kwara State
             </p>
           </div>
 
-          <div className="space-y-2 text-sm text-blue-100">
+          <div className="space-y-2 text-sm text-white/90">
             <p>
               <span className="font-semibold text-white">Phone:</span>{' '}
               <a href="tel:08104361429" className="hover:underline">
@@ -306,7 +306,7 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
             <p>
               <span className="font-semibold text-white">Email:</span>{' '}
               <a
-                href="mailto:info@schooldeskinternationalschool.ng"
+                href="mailto:info@Royalcrestinternationalschool.ng"
                 className="break-all hover:underline"
               >
                 info@Royalcrestinternationalschool.ng
@@ -321,19 +321,19 @@ function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
           <div className="flex flex-col items-start gap-2 text-sm">
             <button
               onClick={onSignIn}
-              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-white"
             >
               Portal sign in
             </button>
             <button
               onClick={onAdmissions}
-              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-white"
             >
               Apply for admission
             </button>
             <button
               onClick={onContact}
-              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-white"
             >
               Contact the school
             </button>
@@ -355,7 +355,7 @@ function InfoTile({ title, text }) {
 
 function FeatureCard({ title, description }) {
   return (
-    <article className="group rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-900/5">
+    <article className="group rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-blue-700 hover:shadow-lg hover:shadow-blue-900/5">
       <h3 className="text-lg font-bold text-slate-950">{title}</h3>
       <p className="mt-3 leading-7 text-slate-600">{description}</p>
     </article>

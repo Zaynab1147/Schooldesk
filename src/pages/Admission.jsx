@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBook } from '@fortawesome/free-solid-svg-icons'
 
 const APPLICATION_FEE = 7000
 const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
@@ -23,7 +25,7 @@ function Admission({ onBack, onSignIn }) {
 
       if (!PAYSTACK_PUBLIC_KEY || typeof email !== 'string') {
         throw new Error(
-          'Online payment is temporarily unavailable. Please try again later or contact the Admissions Office.'
+          'Online payment is temporarily unavailable. Please try again later or contact the Admissions Office.',
         )
       }
 
@@ -31,7 +33,7 @@ function Admission({ onBack, onSignIn }) {
 
       if (!window.PaystackPop) {
         throw new Error(
-          'We could not open the payment page. Please try again shortly.'
+          'We could not open the payment page. Please try again shortly.',
         )
       }
 
@@ -44,7 +46,7 @@ function Admission({ onBack, onSignIn }) {
         callback: (response) => {
           if (!response?.reference) {
             setPaymentError(
-              'We could not confirm your payment reference. Please contact the Admissions Office.'
+              'We could not confirm your payment reference. Please contact the Admissions Office.',
             )
           } else {
             setReceipt({
@@ -65,7 +67,7 @@ function Admission({ onBack, onSignIn }) {
     } catch (error) {
       setPaymentError(
         error.message ||
-          'We could not start your payment. Please try again shortly.'
+          'We could not start your payment. Please try again shortly.',
       )
       setIsStartingPayment(false)
     }
@@ -81,7 +83,7 @@ function Admission({ onBack, onSignIn }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
+    <div className="min-h-screen bg-slate-50 text-slate-700">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <nav className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
           <button
@@ -89,8 +91,11 @@ function Admission({ onBack, onSignIn }) {
             className="flex items-center gap-3 text-left"
             aria-label="Return to home"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-700 text-2xl text-white shadow-sm">
-              🎓
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-700 text-xl text-white shadow-sm">
+              <FontAwesomeIcon
+                icon={faBook}
+                style={{ color: 'rgb(116, 192, 252)' }}
+              />
             </span>
 
             <span className="leading-tight">
@@ -122,7 +127,7 @@ function Admission({ onBack, onSignIn }) {
       </header>
 
       <main>
-        <section className="overflow-hidden bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800 px-5 py-16 text-white sm:px-8 sm:py-20">
+        <section className="overflow-hidden bg-gradient-to-br from-blue-700 via-blue-700 to-blue-800 px-5 py-16 text-white sm:px-8 sm:py-20">
           <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-200">
@@ -299,7 +304,7 @@ function Admission({ onBack, onSignIn }) {
                           Application processing fee
                         </p>
 
-                        <p className="mt-1 text-2xl font-extrabold text-blue-800">
+                        <p className="mt-1 text-2xl font-extrabold text-blue-700">
                           ₦{APPLICATION_FEE.toLocaleString()}.00
                         </p>
                       </div>
@@ -337,9 +342,7 @@ function Admission({ onBack, onSignIn }) {
         {step === 2 && !applicationSubmitted && (
           <section className="px-5 pb-20 sm:px-8">
             <div className="mx-auto max-w-4xl space-y-6">
-              {receipt && (
-                <Receipt receipt={receipt} onPrint={printReceipt} />
-              )}
+              {receipt && <Receipt receipt={receipt} onPrint={printReceipt} />}
 
               <form
                 onSubmit={handleApplicationSubmit}
@@ -432,7 +435,6 @@ function Admission({ onBack, onSignIn }) {
                       required
                       className="mt-1 h-4 w-4 accent-blue-700"
                     />
-
                     <span>
                       I confirm that the information provided is accurate.
                     </span>
@@ -497,7 +499,6 @@ function Admission({ onBack, onSignIn }) {
           <p className="font-semibold text-slate-700">
             Royal Crest International School
           </p>
-
           <p>We look forward to welcoming your family.</p>
         </div>
       </footer>
@@ -520,8 +521,8 @@ function loadPaystackScript() {
         script.remove()
         reject(
           new Error(
-            'We could not open the payment page. Please try again shortly.'
-          )
+            'We could not open the payment page. Please try again shortly.',
+          ),
         )
       }
 
@@ -545,7 +546,6 @@ function Receipt({ receipt, onPrint }) {
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-green-700">
               Admissions payment
             </p>
-
             <h2 className="mt-1 text-xl font-extrabold text-slate-950">
               Application fee receipt
             </h2>
@@ -566,15 +566,12 @@ function Receipt({ receipt, onPrint }) {
           label="School"
           value="Royal Crest International School"
         />
-
         <ReceiptItem
           label="Amount"
           value={`₦${receipt.amount.toLocaleString()}.00`}
         />
-
         <ReceiptItem label="Payment method" value={receipt.method} />
         <ReceiptItem label="Date" value={receipt.date} />
-
         <ReceiptItem
           label="Payment reference"
           value={receipt.reference}
@@ -596,7 +593,6 @@ function ReceiptItem({ label, value, className = '' }) {
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
         {label}
       </p>
-
       <p className="mt-1 break-words font-semibold text-slate-900">{value}</p>
     </div>
   )
@@ -613,9 +609,7 @@ function StepHeading({ number, eyebrow, title, subtitle }) {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
           {eyebrow}
         </p>
-
         <h3 className="mt-1 text-xl font-extrabold text-slate-950">{title}</h3>
-
         <p className="mt-2 text-sm leading-6 text-slate-600">{subtitle}</p>
       </div>
     </div>
@@ -632,7 +626,6 @@ function FormField({
   return (
     <label className={`block text-sm font-semibold text-slate-700 ${className}`}>
       {label}
-
       <input
         name={name}
         type={type}
@@ -663,7 +656,6 @@ function ProgressStep({ number, title, active = false, complete = false }) {
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
           Step {number}
         </p>
-
         <p className="mt-1 font-bold text-slate-900">{title}</p>
       </div>
     </div>
@@ -680,7 +672,6 @@ function ProcessCard({ number, title, description }) {
 
         <div>
           <h3 className="font-bold text-slate-900">{title}</h3>
-
           <p className="mt-2 text-sm leading-6 text-slate-600">
             {description}
           </p>

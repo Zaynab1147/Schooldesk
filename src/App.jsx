@@ -8,12 +8,98 @@ import Admission from './pages/Admission'
 import ContactPage from './pages/ContactPage'
 import PortalLoginPage from './pages/PortalLoginPage'
 
+export const PARENT_ACCOUNTS = [
+  {
+    id: 'PAR-001',
+    name: 'Engr. Emeka Okafor',
+    phone: '0805 987 6543',
+    email: 'emeka.okafor@shell.com',
+    wards: [
+      {
+        id: 'STU-012',
+        name: 'Kelechi Praise Okafor',
+        className: 'SS 1',
+        balance: 0,
+        average: '78.4%',
+      },
+      {
+        id: 'STU-028',
+        name: 'Chidinma Okafor',
+        className: 'Primary 4',
+        balance: 99000,
+        average: '84.0%',
+      },
+    ],
+  },
+  {
+    id: 'PAR-002',
+    name: 'Alhaji Ibrahim Mohammed',
+    phone: '0818 234 5678',
+    email: 'i.mohammed@investcorp.ng',
+    wards: [
+      {
+        id: 'STU-019',
+        name: 'Zainab Amina Mohammed',
+        className: 'Primary 4',
+        balance: 110000,
+        average: '74.5%',
+      },
+    ],
+  },
+  {
+    id: 'PAR-003',
+    name: 'Mr. Okon',
+    phone: '0803 000 0000',
+    email: 'okon.family@gmail.com',
+    wards: [
+      {
+        id: 'STU-008',
+        name: 'Ifeoma Okon',
+        className: 'Primary 4',
+        balance: 85000,
+        average: '76.2%',
+      },
+    ],
+  },
+  {
+    id: 'PAR-004',
+    name: 'Dr. Babatunde Adeleke',
+    phone: '0803 456 7890',
+    email: 'babatunde.adeleke@gmail.com',
+    wards: [
+      {
+        id: 'STU-014',
+        name: 'Somtochukwu Daniel Adeleke',
+        className: 'JSS 1',
+        balance: 126000,
+        average: '81.0%',
+      },
+    ],
+  },
+]
+
 function App() {
   const [page, setPage] = useState('welcome')
+  const [session, setSession] = useState(null)
 
-  function openDashboard(event) {
-    event.preventDefault()
+  function openDashboard(event, role = 'admin', parentId = null) {
+    if (event && typeof event.preventDefault === 'function') {
+      event.preventDefault()
+    }
+
+    if (role === 'parent') {
+      const resolvedParentId = parentId || PARENT_ACCOUNTS[0].id
+      setSession({ role: 'parent', parentId: resolvedParentId })
+    } else {
+      setSession({ role: 'admin', parentId: null })
+    }
+
     setPage('dashboard')
+  }
+
+  function handleSignOut() {
+    setSession(null)
+    setPage('home')
   }
 
   if (page === 'welcome') {
@@ -23,8 +109,11 @@ function App() {
   if (page === 'signin') {
     return (
       <PortalLoginPage
+        parents={PARENT_ACCOUNTS}
         onBack={() => setPage('home')}
-        onSubmit={openDashboard}
+        onSubmit={(e, role = 'admin', parentId = null) =>
+          openDashboard(e, role, parentId)
+        }
         onAdmissions={() => setPage('admissions')}
       />
     )
@@ -36,7 +125,7 @@ function App() {
         title="Create a demo account"
         subtitle="Enter sample details to preview the school portal."
         buttonText="Sign up"
-        onSubmit={openDashboard}
+        onSubmit={(e) => openDashboard(e, 'admin', null)}
         onBack={() => setPage('home')}
         switchText="Already have a demo account?"
         switchAction="Sign in"
@@ -62,7 +151,21 @@ function App() {
   }
 
   if (page === 'dashboard') {
-    return <Dashboard onSignOut={() => setPage('home')} />
+    const activeSession = session || { role: 'admin', parentId: null }
+    const activeParent =
+      activeSession.role === 'parent'
+        ? PARENT_ACCOUNTS.find((p) => p.id === activeSession.parentId) ||
+          PARENT_ACCOUNTS[0]
+        : null
+
+    return (
+      <Dashboard
+        role={activeSession.role}
+        parent={activeParent}
+        parents={PARENT_ACCOUNTS}
+        onSignOut={handleSignOut}
+      />
+    )
   }
 
   if (page === 'about') {
