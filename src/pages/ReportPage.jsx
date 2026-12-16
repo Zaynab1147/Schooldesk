@@ -1,16 +1,35 @@
 import React, { useMemo, useState } from "react";
 
-const INITIAL_TERMS = [
-  { term: "1st Term", expected: 4100000, collected: 3850000 },
-  { term: "2nd Term", expected: 4200000, collected: 3540000 },
-  { term: "3rd Term", expected: 3900000, collected: 2910000 },
-];
-
-const PAYMENT_CHANNELS = [
-  { name: "Bank Transfer", amount: 6800000, share: 66, color: "bg-emerald-600" },
-  { name: "Online Gateway (Paystack)", amount: 2400000, share: 23, color: "bg-sky-500" },
-  { name: "POS / Cash", amount: 1100000, share: 11, color: "bg-amber-500" },
-];
+const SESSION_DATA = {
+  "2025/2026 Session": {
+    terms: [
+      { term: "First Term", expected: 4100000, collected: 3850000 },
+      { term: "Second Term", expected: 4200000, collected: 3540000 },
+      { term: "Third Term", expected: 3900000, collected: 2910000 },
+    ],
+    channels: [
+      { name: "Bank Transfer", amount: 6800000, share: 66, color: "bg-emerald-600" },
+      { name: "Online Gateway (Paystack)", amount: 2400000, share: 23, color: "bg-blue-700" },
+      { name: "POS / Cash", amount: 1100000, share: 11, color: "bg-amber-500" },
+    ],
+    waivers: { amount: 180000, label: "₦180k", note: "4 approved sibling/staff waivers" },
+    overdue30Plus: { amount: 1200000, label: "₦1.2m", students: 14 },
+  },
+  "2024/2025 Session": {
+    terms: [
+      { term: "First Term", expected: 3750000, collected: 3375000 },
+      { term: "Second Term", expected: 3800000, collected: 3040000 },
+      { term: "Third Term", expected: 3650000, collected: 2847000 },
+    ],
+    channels: [
+      { name: "Bank Transfer", amount: 5920000, share: 64, color: "bg-emerald-600" },
+      { name: "Online Gateway (Paystack)", amount: 2130000, share: 23, color: "bg-blue-700" },
+      { name: "POS / Cash", amount: 1212000, share: 13, color: "bg-amber-500" },
+    ],
+    waivers: { amount: 145000, label: "₦145k", note: "3 approved sibling/staff waivers" },
+    overdue30Plus: { amount: 980000, label: "₦980k", students: 11 },
+  },
+};
 
 const CLASS_COLLECTION = [
   { className: "Primary 1", rate: 94, collected: 2162000, expected: 2300000 },
@@ -83,6 +102,12 @@ const INITIAL_DEBTORS = [
 const formatNaira = (amount) =>
   `₦${Number(amount || 0).toLocaleString("en-NG")}`;
 
+const formatCompact = (amount) => {
+  if (amount >= 1_000_000) return `₦${(amount / 1_000_000).toFixed(1)}m`;
+  if (amount >= 1_000) return `₦${Math.round(amount / 1_000)}k`;
+  return formatNaira(amount);
+};
+
 function getAgingBadge(days) {
   if (days <= 15) {
     return {
@@ -102,7 +127,7 @@ function getAgingBadge(days) {
   };
 }
 
-export default function ReportPage() {
+export default function ReportPage({ onBack }) {
   const [session, setSession] = useState("2025/2026 Session");
   const [termFilter, setTermFilter] = useState("Second Term");
   const [selectedClass, setSelectedClass] = useState("All");
@@ -110,6 +135,30 @@ export default function ReportPage() {
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [statusBanner, setStatusBanner] = useState("");
+
+  const activeSessionData = SESSION_DATA[session] || SESSION_DATA["2025/2026 Session"];
+
+  const termSummary = useMemo(() => {
+    const terms = activeSessionData.terms;
+    if (termFilter === "All Terms") {
+      const totalExpected = terms.reduce((s, t) => s + t.expected, 0);
+      const totalCollected = terms.reduce((s, t) => s + t.collected, 0);
+      const rate = totalExpected > 0 ? ((totalCollected / totalExpected) * 100).toFixed(1) : "0.0";
+      return {
+        rate,
+        collectedLabel: formatCompact(totalCollected),
+        expectedLabel: formatCompact(totalExpected),
+      };
+    }
+
+    const matched = terms.find((t) => t.term === termFilter) || terms[1];
+    const rate = matched.expected > 0 ? ((matched.collected / matched.expected) * 100).toFixed(1) : "0.0";
+    return {
+      rate,
+      collectedLabel: formatCompact(matched.collected),
+      expectedLabel: formatCompact(matched.expected),
+    };
+  }, [activeSessionData, termFilter]);
 
   const filteredDebtors = useMemo(() => {
     return INITIAL_DEBTORS.filter((student) => {
@@ -127,8 +176,37 @@ export default function ReportPage() {
 
   const handleExport = (format) => {
     setExportMenuOpen(false);
+    if (format === "PDF Summary") {
+      window.print();
+      setStatusBanner(
+        `Opened print/PDF summary for Royal Crest International School (${session} • ${termFilter}).`
+      );
+      return;
+    }
+
+    const headers = ["ID", "Student", "Class", "Billed", "Paid", "Balance Due", "Days Overdue"];
+    const rows = filteredDebtors.map((d) => [
+      d.id,
+      `"${d.name}"`,
+      `"${d.className}"`,
+      d.billed,
+      d.paid,
+      d.billed - d.paid,
+      d.daysOverdue,
+    ]);
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `royal-crest-report-${session.replace(/\W+/g, "-")}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
     setStatusBanner(
-      `Prepared ${format} report for Royal Crest International School (${session} • ${termFilter}).`
+      `Exported CSV report for Royal Crest International School (${session} • ${termFilter}).`
     );
   };
 
@@ -153,6 +231,15 @@ export default function ReportPage() {
         <header className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                >
+                  ← Overview
+                </button>
+              )}
               <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
               <span className="text-xs font-semibold tracking-wide text-emerald-700 uppercase">
                 Royal Crest International School
@@ -171,7 +258,7 @@ export default function ReportPage() {
               aria-label="Academic Session"
               value={session}
               onChange={(e) => setSession(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 focus:border-blue-700 focus:bg-white focus:outline-none"
             >
               <option value="2025/2026 Session">2025/2026 Session</option>
               <option value="2024/2025 Session">2024/2025 Session</option>
@@ -181,7 +268,7 @@ export default function ReportPage() {
               aria-label="Term Filter"
               value={termFilter}
               onChange={(e) => setTermFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 focus:border-blue-700 focus:bg-white focus:outline-none"
             >
               <option value="All Terms">All Terms</option>
               <option value="First Term">First Term</option>
@@ -244,7 +331,9 @@ export default function ReportPage() {
             <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
               Collection Rate
             </p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">84.4%</p>
+            <p className="mt-2 text-3xl font-bold text-slate-900">
+              {termSummary.rate}%
+            </p>
             <p className="mt-1.5 text-xs font-medium text-emerald-600">
               +4.2% vs previous term
             </p>
@@ -254,9 +343,11 @@ export default function ReportPage() {
             <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
               Total Collected
             </p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">₦10.3m</p>
+            <p className="mt-2 text-3xl font-bold text-slate-900">
+              {termSummary.collectedLabel}
+            </p>
             <p className="mt-1.5 text-xs text-slate-500">
-              of ₦12.2m expected ({termFilter})
+              of {termSummary.expectedLabel} expected ({termFilter})
             </p>
           </div>
 
@@ -264,9 +355,11 @@ export default function ReportPage() {
             <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
               Overdue 30+ Days
             </p>
-            <p className="mt-2 text-3xl font-bold text-red-600">₦1.2m</p>
+            <p className="mt-2 text-3xl font-bold text-red-600">
+              {activeSessionData.overdue30Plus.label}
+            </p>
             <p className="mt-1.5 text-xs font-medium text-amber-700">
-              14 students in critical aging
+              {activeSessionData.overdue30Plus.students} students in critical aging
             </p>
           </div>
 
@@ -274,9 +367,11 @@ export default function ReportPage() {
             <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
               Discounts &amp; Waivers
             </p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">₦180k</p>
+            <p className="mt-2 text-3xl font-bold text-slate-900">
+              {activeSessionData.waivers.label}
+            </p>
             <p className="mt-1.5 text-xs text-slate-500">
-              4 approved sibling/staff waivers
+              {activeSessionData.waivers.note}
             </p>
           </div>
         </section>
@@ -306,7 +401,7 @@ export default function ReportPage() {
             </div>
 
             <div className="mt-6 space-y-5">
-              {INITIAL_TERMS.map((item) => {
+              {activeSessionData.terms.map((item) => {
                 const collectedPct = Math.round(
                   (item.collected / item.expected) * 100
                 );
@@ -344,7 +439,7 @@ export default function ReportPage() {
             </p>
 
             <div className="mt-5 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-100">
-              {PAYMENT_CHANNELS.map((channel) => (
+              {activeSessionData.channels.map((channel) => (
                 <div
                   key={channel.name}
                   className={channel.color}
@@ -355,7 +450,7 @@ export default function ReportPage() {
             </div>
 
             <ul className="mt-5 divide-y divide-slate-100">
-              {PAYMENT_CHANNELS.map((channel) => (
+              {activeSessionData.channels.map((channel) => (
                 <li
                   key={channel.name}
                   className="flex items-center justify-between py-3 text-sm"
@@ -417,7 +512,7 @@ export default function ReportPage() {
                     }
                     className={`w-full rounded-xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-emerald-500 bg-emerald-50/50"
+                        ? "border-blue-700 bg-blue-50/60"
                         : "border-slate-100 hover:border-slate-200 hover:bg-slate-50/70"
                     }`}
                   >
@@ -493,14 +588,14 @@ export default function ReportPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search student or ID..."
                 aria-label="Search student or ID"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none sm:w-56"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-700 focus:bg-white focus:outline-none sm:w-56"
               />
 
               <select
                 aria-label="Filter by class"
                 value={selectedClass}
                 onChange={(e) => setSelectedClass(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 focus:border-emerald-600 focus:bg-white focus:outline-none"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 focus:border-blue-700 focus:bg-white focus:outline-none"
               >
                 <option value="All">All Classes</option>
                 {CLASS_COLLECTION.map((c) => (
@@ -581,7 +676,7 @@ export default function ReportPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedStudent(student)}
-                            className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+                            className="rounded-lg bg-blue-700 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800"
                           >
                             Ledger
                           </button>

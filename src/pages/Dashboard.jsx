@@ -64,7 +64,7 @@ const overviewStats = [
 const formatNaira = (amount) => `₦${Number(amount || 0).toLocaleString('en-NG')}`
 
 function Dashboard({ onSignOut }) {
-  const [currentPage, setCurrentPage] = useState('overview')
+  const [currentPage, setCurrentPage] = useState('reports')
   const [showOverviewStrip, setShowOverviewStrip] = useState(true)
   const [records, setRecords] = useState(initialStudents)
   const [statusFilter, setStatusFilter] = useState('all')
@@ -134,11 +134,11 @@ function Dashboard({ onSignOut }) {
 
   return (
     <div className="min-h-screen bg-slate-50 md:flex">
-      <aside className="bg-blue-950 px-5 py-6 text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:flex-col md:justify-between">
+      <aside className="bg-blue-700 px-5 py-6 text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:flex-col md:justify-between">
         <div>
           <Brand light />
 
-          <nav className="mt-10 space-y-2">
+          <nav aria-label="Main navigation" className="mt-10 space-y-2">
             <SideLink
               active={activePage === 'overview'}
               onClick={() => setCurrentPage('overview')}
@@ -166,10 +166,10 @@ function Dashboard({ onSignOut }) {
           </nav>
         </div>
 
-        <div className="mt-8 border-t border-blue-900 pt-4">
-          <div className="mb-3 rounded-xl bg-blue-900/60 px-3 py-2 text-xs text-blue-100">
+        <div className="mt-8 border-t border-blue-600 pt-4">
+          <div className="mb-3 rounded-xl bg-blue-800/80 px-3 py-2 text-xs text-blue-50">
             <div className="font-semibold text-white">2026/2027 • 1st Term</div>
-            <div className="mt-0.5 text-blue-200">
+            <div className="mt-0.5 text-blue-100">
               {liveMetrics.collectionPercent}% sample collection pace
             </div>
           </div>
@@ -177,7 +177,7 @@ function Dashboard({ onSignOut }) {
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full rounded-lg px-3 py-2 text-left text-sm text-blue-100 transition hover:bg-blue-900"
+            className="w-full rounded-lg px-3 py-2 text-left text-sm text-blue-50 transition hover:bg-blue-800"
           >
             Sign out
           </button>
@@ -211,7 +211,7 @@ function Dashboard({ onSignOut }) {
               </button>
             )}
 
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-800">
+            <span className="inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               Bursar workspace
             </span>
@@ -272,7 +272,7 @@ function Dashboard({ onSignOut }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search student or class..."
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-700 focus:bg-white focus:outline-none"
                 />
 
                 {[
@@ -286,7 +286,7 @@ function Dashboard({ onSignOut }) {
                     onClick={() => setStatusFilter(tab.key)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                       statusFilter === tab.key
-                        ? 'bg-blue-950 text-white'
+                        ? 'bg-blue-700 text-white'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -354,7 +354,7 @@ function Dashboard({ onSignOut }) {
                             <button
                               type="button"
                               onClick={() => handleRecordBalance(student.id)}
-                              className="rounded-lg bg-blue-950 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-900"
+                              className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800"
                             >
                               Record balance
                             </button>
@@ -426,7 +426,7 @@ function SideLink({ children, active = false, onClick }) {
       type="button"
       onClick={onClick}
       className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
-        active ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-900'
+        active ? 'bg-blue-800 text-white' : 'text-blue-50 hover:bg-blue-800/70'
       }`}
     >
       {children}
