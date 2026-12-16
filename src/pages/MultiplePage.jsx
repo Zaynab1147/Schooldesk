@@ -123,6 +123,23 @@ const PAYMENT_METHODS = [
   "Paystack / Flutterwave",
 ];
 
+const DEMO_WARD_PAYMENT_PROFILES = [
+  { id: "STU-012", fullName: "Kelechi Praise Okafor", className: "SS 1", balance: 165000 },
+  { id: "STU-028", fullName: "Chidinma Okafor", className: "Primary 4", balance: 99000 },
+  { id: "STU-003", fullName: "Amina Yusuf", className: "Primary 1", balance: 65000 },
+  { id: "STU-004", fullName: "Daniel Adeyemi", className: "Primary 2", balance: 75000 },
+  { id: "STU-005", fullName: "Zara Ibrahim", className: "Primary 3", balance: 92000 },
+  { id: "STU-006", fullName: "Samuel Okafor", className: "Primary 4", balance: 115000 },
+  { id: "STU-007", fullName: "Maryam Bello", className: "Primary 5", balance: 80000 },
+  { id: "STU-008A", fullName: "David Eze", className: "Primary 6", balance: 104000 },
+  { id: "STU-009A", fullName: "Esther Mohammed", className: "JSS 1", balance: 128000 },
+  { id: "STU-010A", fullName: "Emmanuel Okonkwo", className: "JSS 2", balance: 135000 },
+  { id: "STU-011A", fullName: "Fatima Abdullahi", className: "JSS 3", balance: 142000 },
+  { id: "STU-012A", fullName: "Chinedu Nwosu", className: "SS 1", balance: 152000 },
+  { id: "STU-013A", fullName: "Grace Adebayo", className: "SS 2", balance: 160000 },
+  { id: "STU-014A", fullName: "Ibrahim Suleiman", className: "SS 3", balance: 175000 },
+  { id: "STU-015A", fullName: "Blessing Ojo", className: "Primary 4", balance: 89000 },
+];
 function formatNaira(amount) {
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
@@ -141,38 +158,46 @@ function cloneFamilyWards(family) {
 }
 
 function buildParentAccountFromProp(parentProp) {
-  const matchedPreset = FAMILY_ACCOUNTS.find(
-    (fam) =>
-      fam.guardianName.toLowerCase() === (parentProp.name || "").toLowerCase() ||
-      fam.email.toLowerCase() === (parentProp.email || "").toLowerCase(),
-  );
+  const isDemoResultsFamily =
+    parentProp.id === "PAR-001" ||
+    parentProp.parentId === "PAR-001" ||
+    (parentProp.name || "").trim().toLowerCase() === "engr. emeka okafor";
+  const sourceWards = isDemoResultsFamily
+    ? DEMO_WARD_PAYMENT_PROFILES
+    : parentProp.wards || [];
 
-  if (matchedPreset) {
-    return matchedPreset;
-  }
+  const mappedWards = sourceWards.map((ward, index) => {
+    const rawBalance = ward.outstandingBalance ?? ward.balance ?? ward.feeBalance ?? ward.amountOwed ?? ward.amountDue;
+    const balanceText = typeof rawBalance === "string" ? rawBalance.trim() : rawBalance;
+    const parsedBalance = typeof balanceText === "string"
+      ? Number(balanceText.replace(/[^\d.-]/g, ""))
+      : Number(balanceText);
+    const balanceAvailable =
+      balanceText !== undefined && balanceText !== null && balanceText !== "" &&
+      Number.isFinite(parsedBalance) && parsedBalance >= 0;
+    const balance = balanceAvailable ? parsedBalance : null;
 
-  const mappedWards = (parentProp.wards || []).map((w, index) => {
-    const due = Number(w.balance ?? 85000);
     return {
-      id: `${parentProp.id || "parent"}-${w.id || index}`,
-      studentId: w.id || `STU-${index + 1}`,
-      fullName: w.name,
-      className: w.className || "Primary 4",
-      feeLabel: "2026/2027 • 1st Term Tuition & Levies",
-      outstandingBalance: due > 0 ? due : 85000,
-      siblingDiscountPercent: index > 0 ? 10 : 0,
-      selected: true,
-      amountToPay:
-        index > 0 ? Math.round((due > 0 ? due : 85000) * 0.9) : due > 0 ? due : 85000,
+      id: `${parentProp.id || "parent"}-${ward.id || index}`,
+      studentId: ward.studentId || ward.id || `STU-${index + 1}`,
+      fullName: ward.fullName || ward.name || "Unnamed student",
+      className: ward.className || "Class not provided",
+      feeLabel: ward.feeLabel || "2026/2027 • 1st Term fees",
+      outstandingBalance: balance,
+      balanceAvailable,
+      siblingDiscountPercent: 0,
+      selected: false,
+      amountToPay: 0,
     };
   });
 
   return {
     familyId: parentProp.id || "FAM-PARENT",
-    familyName: `${parentProp.name} Family`,
-    guardianName: parentProp.name,
+    familyName: `${parentProp.name || "Parent"} Family`,
+    guardianName: parentProp.name || "Parent account",
     phone: parentProp.phone || "",
     email: parentProp.email || "",
+    isDemo: isDemoResultsFamily,
     wards: mappedWards,
   };
 }
@@ -191,6 +216,8 @@ export default function MultiplePage({
   }, [isParentScoped, parent]);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [wardSearchQuery, setWardSearchQuery] = useState("");
+  const [wardClassFilter, setWardClassFilter] = useState("All Classes");
   const [selectedFamilyId, setSelectedFamilyId] = useState(
     accountsList[0]?.familyId || FAMILY_ACCOUNTS[0].familyId,
   );
@@ -281,7 +308,22 @@ export default function MultiplePage({
   };
 
   const wards = wardsByFamily[activeFamily.familyId] || [];
-  const allSelected = wards.length > 0 && wards.every((w) => w.selected);
+  const wardClassOptions = useMemo(
+    () => ["All Classes", ...new Set(wards.map((ward) => ward.className).filter(Boolean))],
+    [wards],
+  );
+  const visibleWards = useMemo(() => {
+    const query = wardSearchQuery.trim().toLowerCase();
+    return wards.filter((ward) => {
+      const matchesNameOrId = !query ||
+        ward.fullName.toLowerCase().includes(query) ||
+        ward.studentId.toLowerCase().includes(query);
+      const matchesClass = wardClassFilter === "All Classes" || ward.className === wardClassFilter;
+      return matchesNameOrId && matchesClass;
+    });
+  }, [wards, wardSearchQuery, wardClassFilter]);
+  const payableWards = wards.filter((ward) => ward.balanceAvailable !== false && getNetDue(ward) > 0);
+  const allSelected = payableWards.length > 0 && payableWards.every((ward) => ward.selected);
 
   const updateCurrentWards = (updater) => {
     setWardsByFamily((prev) => ({
@@ -295,8 +337,8 @@ export default function MultiplePage({
     updateCurrentWards((current) =>
       current.map((ward) => ({
         ...ward,
-        selected: nextState,
-        amountToPay: nextState ? getNetDue(ward) : ward.amountToPay,
+        selected: nextState && ward.balanceAvailable !== false && getNetDue(ward) > 0,
+        amountToPay: nextState && ward.balanceAvailable !== false ? getNetDue(ward) : ward.amountToPay,
       })),
     );
   };
@@ -366,7 +408,7 @@ export default function MultiplePage({
       familyId: activeFamily.familyId,
       guardian: `${activeFamily.guardianName} (${activeFamily.phone})`,
       paymentMethod,
-      reference: reference.trim() || "AUTO-REF-VERIFIED",
+      reference: reference.trim() || "Not provided",
       totalPaid: consolidatedTotal,
       allocations: selectedWards.map((w) => ({
         studentId: w.studentId,
@@ -409,7 +451,7 @@ export default function MultiplePage({
 
         <div className="rounded-xl border border-slate-200/70 bg-slate-50 px-4 py-2.5 text-right">
           <div className="text-xs font-medium text-slate-500">
-            Combined Net Balance ({wards.length} Wards)
+            Total Outstanding ({wards.length} {wards.length === 1 ? "Ward" : "Wards"})
           </div>
           <div className="text-lg font-bold text-slate-900">
             {formatNaira(totalNetBalance)}
@@ -438,9 +480,21 @@ export default function MultiplePage({
               />
             </div>
           ) : (
-            <div className="text-xs font-semibold text-slate-600">
-              Showing linked wards for{" "}
-              <span className="text-slate-900">{activeFamily.guardianName}</span>
+            <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_220px]">
+              <div className="text-xs font-semibold text-slate-600 sm:col-span-2">
+                Showing linked wards for <span className="text-slate-900">{activeFamily.guardianName}</span>
+              </div>
+              <div>
+                <label htmlFor="ward-search" className="block text-xs font-semibold text-slate-600">Search by student name or ID</label>
+                <input id="ward-search" type="search" value={wardSearchQuery} onChange={(event) => setWardSearchQuery(event.target.value)} placeholder="Enter student name or ID" className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-700 focus:outline-none" />
+              </div>
+              <div>
+                <label htmlFor="ward-class-filter" className="block text-xs font-semibold text-slate-600">Filter by class</label>
+                <select id="ward-class-filter" value={wardClassFilter} onChange={(event) => setWardClassFilter(event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-700 focus:outline-none">
+                  {wardClassOptions.map((className) => <option key={className} value={className}>{className}</option>)}
+                </select>
+              </div>
+              <p className="text-xs text-slate-500 sm:col-span-2">Showing {visibleWards.length} of {wards.length} linked {wards.length === 1 ? "ward" : "wards"}.</p>
             </div>
           )}
 
@@ -507,86 +561,41 @@ export default function MultiplePage({
       >
         {/* Ward Selection Cards */}
         <div className="space-y-3.5 lg:col-span-7">
-          {wards.map((ward) => {
+          {visibleWards.length === 0 && (
+            <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
+              No linked ward matches your search. Try another name, ID, or class.
+            </p>
+          )}
+          {visibleWards.map((ward) => {
             const netDue = getNetDue(ward);
             return (
-              <div
-                key={ward.id}
-                className={`rounded-xl border p-4 transition ${
-                  ward.selected
-                    ? "border-blue-800/40 bg-blue-50/30"
-                    : "border-slate-200 bg-white opacity-85"
-                }`}
-              >
+              <article key={ward.id} className={`rounded-xl border p-4 transition ${ward.selected ? "border-blue-800/40 bg-blue-50/30" : "border-slate-200 bg-white"}`}>
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={ward.selected}
-                      onChange={() => toggleWard(ward.id)}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-800 focus:ring-blue-800"
-                    />
+                    <input type="checkbox" checked={ward.selected} onChange={() => toggleWard(ward.id)} disabled={ward.balanceAvailable === false || netDue <= 0} aria-label={`Select payment for ${ward.fullName}`} className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-800 focus:ring-blue-800 disabled:cursor-not-allowed" />
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-bold text-slate-900">
-                          {ward.fullName}
-                        </span>
-                        <span className="rounded-md bg-blue-900 px-2.5 py-0.5 text-xs font-semibold text-white">
-                          {ward.className}
-                        </span>
-                        {ward.siblingDiscountPercent > 0 && (
-                          <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                            {ward.siblingDiscountPercent}% Sibling Discount
-                          </span>
-                        )}
+                        <span className="text-base font-bold text-slate-900">{ward.fullName}</span>
+                        <span className="rounded-md bg-blue-900 px-2.5 py-0.5 text-xs font-semibold text-white">{ward.className}</span>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {ward.studentId} • {ward.feeLabel}
+                      <p className="mt-1 text-xs text-slate-500">Student ID: {ward.studentId} <span aria-hidden="true">•</span> {ward.feeLabel}</p>
+                      <p className="mt-2 text-sm text-slate-600">
+                        Amount owed: <strong className="text-slate-950">{ward.balanceAvailable === false ? "Balance unavailable — contact the school office" : formatNaira(netDue)}</strong>
                       </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                        <span className="text-slate-600">
-                          Net Term Due:{" "}
-                          <strong className="text-slate-900">
-                            {formatNaira(netDue)}
-                          </strong>
-                        </span>
-                        {ward.siblingDiscountPercent > 0 && (
-                          <span className="text-slate-400 line-through">
-                            {formatNaira(ward.outstandingBalance)}
-                          </span>
-                        )}
-                      </div>
                     </div>
                   </div>
-
-                  {/* Per-Ward Allocation Input */}
-                  <div className="w-full sm:w-48 shrink-0">
+                  <div className="w-full shrink-0 sm:w-48">
                     <div className="flex items-center justify-between">
-                      <label
-                        htmlFor={`pay-${ward.id}`}
-                        className="text-xs font-semibold text-slate-600"
-                      >
-                        Allocate Payment (₦)
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => payFullBalanceForWard(ward.id)}
-                        className="text-xs font-semibold text-blue-800 hover:underline"
-                      >
-                        Full due
-                      </button>
+                      <label htmlFor={`pay-${ward.id}`} className="text-xs font-semibold text-slate-600">Amount to pay</label>
+                      <button type="button" onClick={() => payFullBalanceForWard(ward.id)} disabled={ward.balanceAvailable === false || netDue <= 0} className="text-xs font-semibold text-blue-800 hover:underline disabled:cursor-not-allowed disabled:text-slate-400">Pay full amount</button>
                     </div>
-                    <input
-                      id={`pay-${ward.id}`}
-                      type="text"
-                      inputMode="numeric"
-                      value={ward.amountToPay}
-                      onChange={(e) => handleAmountChange(ward.id, e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-right text-sm font-bold text-slate-900 focus:border-blue-800 focus:outline-none"
-                    />
+                    <div className="relative mt-1">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">₦</span>
+                      <input id={`pay-${ward.id}`} type="text" inputMode="numeric" value={ward.amountToPay || ""} onChange={(event) => handleAmountChange(ward.id, event.target.value)} disabled={ward.balanceAvailable === false || netDue <= 0} placeholder={ward.balanceAvailable === false ? "Balance unavailable" : "Enter amount"} className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-3 text-right text-sm font-bold text-slate-900 focus:border-blue-800 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500" />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
@@ -679,7 +688,7 @@ export default function MultiplePage({
             disabled={consolidatedTotal <= 0}
             className="mt-6 w-full rounded-xl bg-blue-900 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            Record Payment ({formatNaira(consolidatedTotal)})
+            Review payment ({formatNaira(consolidatedTotal)})
           </button>
         </div>
       </form>
@@ -718,3 +727,7 @@ export default function MultiplePage({
     </section>
   );
 }
+
+
+
+

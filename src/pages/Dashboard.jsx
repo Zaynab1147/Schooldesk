@@ -7,6 +7,7 @@ import FeesPage from './FeesPage'
 import ReportPage from './ReportPage'
 import MultiplePage from './MultiplePage.jsx'
 import ParentChildResultsSection from './ParentChildResultsSection.jsx'
+import ClassTeachersPage from './ClassTeachersPage.jsx'
 
 const TERM_FEE = 85000
 const TOTAL_STUDENTS = 248
@@ -70,6 +71,7 @@ const pageTitles = {
   results: 'Student Results & Reports',
   'my-wards': 'My Wards & Results',
   'pay-wards': 'Pay for Wards',
+  'class-teachers': 'Classes & Teachers',
 }
 
 function Dashboard({
@@ -157,7 +159,8 @@ function Dashboard({
   const activeParentWard = useMemo(() => {
     if (!isParent) return null
     return (
-      parent.wards.find((w) => w.id === selectedWardId) || parent.wards[0]
+      parent.wards.find((ward) => ward.id === selectedWardId) ||
+      parent.wards[0]
     )
   }, [isParent, parent, selectedWardId])
 
@@ -202,6 +205,11 @@ function Dashboard({
                   onClick={() => setCurrentPage('pay-wards')}
                 >
                   Pay for Wards
+                </SideLink>                <SideLink
+                  active={currentPage === 'class-teachers'}
+                  onClick={() => setCurrentPage('class-teachers')}
+                >
+                  Classes &amp; Teachers
                 </SideLink>
               </>
             ) : (
@@ -239,6 +247,11 @@ function Dashboard({
                   onClick={() => setCurrentPage('results')}
                 >
                   Results
+                </SideLink>                <SideLink
+                  active={currentPage === 'class-teachers'}
+                  onClick={() => setCurrentPage('class-teachers')}
+                >
+                  Classes &amp; Teachers
                 </SideLink>
 
                 <SideLink
@@ -320,6 +333,7 @@ function Dashboard({
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {parent.wards.map((ward) => {
                     const isSelected = activeParentWard?.id === ward.id
+
                     return (
                       <button
                         key={ward.id}
@@ -339,19 +353,12 @@ function Dashboard({
                             {ward.className}
                           </span>
                         </div>
-                        <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
-                          <span>
-                            Term Average:{' '}
-                            <strong className="text-slate-900">
-                              {ward.average}
-                            </strong>
-                          </span>
-                          <span>
-                            Fee Balance:{' '}
-                            <strong className="text-slate-900">
-                              {formatNaira(ward.balance)}
-                            </strong>
-                          </span>
+
+                        <div className="mt-3 text-xs text-slate-600">
+                          Term Average:{' '}
+                          <strong className="text-slate-900">
+                            {ward.average}
+                          </strong>
                         </div>
                       </button>
                     )
@@ -367,6 +374,9 @@ function Dashboard({
                 parent={parent}
                 onPaymentRecorded={handlePaymentRecorded}
               />
+            )}
+            {currentPage === 'class-teachers' && (
+              <ClassTeachersPage isAdmin={!isParent} />
             )}
 
             {!isParent && currentPage === 'applied-students' && (

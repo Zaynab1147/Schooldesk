@@ -172,19 +172,15 @@ function AboutPage({ onBack, onAdmissions }) {
                 Our programmes
               </p>
               <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                Learning at every stage
+                Learning through Primary and Secondary
               </h2>
               <p className="mt-4 leading-7 text-slate-600">
-                Our school provides learning opportunities across nursery,
-                primary, and secondary levels.
+                Our school provides learning opportunities across primary and secondary levels.
               </p>
             </div>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              <ProgrammeCard
-                title="Nursery"
-                description="A caring start that supports early learning, curiosity, communication, and social development."
-              />
+            <div className="mt-10 grid gap-5 md:grid-cols-2">
+
               <ProgrammeCard
                 title="Primary"
                 description="A strong foundation in core subjects, positive learning habits, confidence, and personal responsibility."
@@ -213,7 +209,7 @@ function AboutPage({ onBack, onAdmissions }) {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <div className="mt-10 grid gap-5 md:grid-cols-2">
               <ValueCard
                 title="Love of learning"
                 description="We encourage curiosity, thoughtful questions, and the confidence to keep learning."
@@ -360,3 +356,4 @@ function ValueCard({ title, description }) {
 }
 
 export default AboutPage
+
