@@ -3,20 +3,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBook } from '@fortawesome/free-solid-svg-icons'
 
 const schoolImages = [
-  '/student holding books.webp',
   '/back to school.webp',
+  '/student holding books.webp',
   '/children image.jpg',
-  'Celebrating-Student-Success.jpeg',
-  'schoolimage.jpg'
-
+  '/Celebrating-Student-Success.jpeg',
+  '/schoolimage.jpg',
 ]
 
-function LandingPage({
-  onSignIn,
-  onAbout,
-  onAdmissions,
-  onContact,
-}) {
+function LandingPage({ onSignIn, onAbout, onAdmissions, onContact }) {
   const [currentImage, setCurrentImage] = useState(0)
 
   useEffect(() => {
@@ -31,9 +25,10 @@ function LandingPage({
     <div className="min-h-screen bg-white text-slate-800">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <nav className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
-          <a
-            href="#"
-            className="flex shrink-0 items-center gap-3"
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex shrink-0 items-center gap-3 text-left"
             aria-label="Royal Crest home"
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-700 text-xl text-white shadow-sm">
@@ -51,11 +46,11 @@ function LandingPage({
                 INTERNATIONAL SCHOOL
               </span>
             </span>
-          </a>
+          </button>
 
           <div className="hidden items-center gap-1 rounded-full bg-slate-50 p-1 md:flex">
             <a
-              href="#"
+              href="#home"
               className="rounded-full bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white"
             >
               Home
@@ -93,7 +88,10 @@ function LandingPage({
       </header>
 
       <main>
-        <section className="relative isolate overflow-hidden bg-gradient-to-br from-blue-50 via-white to-sky-50">
+        <section
+          id="home"
+          className="relative isolate overflow-hidden bg-gradient-to-br from-blue-50 via-white to-sky-50"
+        >
           <div className="pointer-events-none absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-blue-100/70 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-sky-100/60 blur-3xl" />
 
@@ -213,8 +211,8 @@ function LandingPage({
                 A strong foundation for every learner
               </h2>
               <p className="mt-4 leading-7 text-slate-600">
-                We aim to create a positive school experience where students can
-                discover their strengths and prepare for the future.
+                We aim to create a positive school experience where students
+                can discover their strengths and prepare for the future.
               </p>
             </div>
 
@@ -287,28 +285,59 @@ function LandingPage({
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-xl text-white">
-              <FontAwesomeIcon icon={faBook} />
-            </span>
-            <div>
-              <p className="font-bold text-slate-900">
-                Royal Crest International School
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                Learning today. Leading tomorrow.
-              </p>
-            </div>
+      <footer className="bg-blue-700 text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-3">
+          <div>
+            <h2 className="text-lg font-bold">
+              Royal Crest International School
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-blue-100">
+              14 School Road, Ilorin, Kwara State
+            </p>
           </div>
 
-          <button
-            onClick={onContact}
-            className="text-left text-sm font-semibold text-blue-700 hover:text-blue-900"
-          >
-            Contact the school
-          </button>
+          <div className="space-y-2 text-sm text-blue-100">
+            <p>
+              <span className="font-semibold text-white">Phone:</span>{' '}
+              <a href="tel:08104361429" className="hover:underline">
+                08104361429
+              </a>
+            </p>
+            <p>
+              <span className="font-semibold text-white">Email:</span>{' '}
+              <a
+                href="mailto:info@schooldeskinternationalschool.ng"
+                className="break-all hover:underline"
+              >
+                info@Royalcrestinternationalschool.ng
+              </a>
+            </p>
+            <p>
+              <span className="font-semibold text-white">Office hours:</span>{' '}
+              Monday to Friday, 8:00 am to 4:00 pm
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-2 text-sm">
+            <button
+              onClick={onSignIn}
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+            >
+              Portal sign in
+            </button>
+            <button
+              onClick={onAdmissions}
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+            >
+              Apply for admission
+            </button>
+            <button
+              onClick={onContact}
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+            >
+              Contact the school
+            </button>
+          </div>
         </div>
       </footer>
     </div>

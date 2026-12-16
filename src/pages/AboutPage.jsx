@@ -1,22 +1,22 @@
 import { useState } from 'react'
 
 const schoolImages = [
-  '/Celebrating-Student-Success.jpeg',
+  '/schoolimage3.jpg',
   '/schoolimage.jpg',
   '/schoolimage2.jpg',
-  '/schoolimage3.jpg',
+  '/Celebrating-Student-Success.jpeg',
 ]
 
 function AboutPage({ onBack, onAdmissions }) {
   const [currentImage, setCurrentImage] = useState(0)
 
   function showNextImage() {
-    setCurrentImage((currentImage + 1) % schoolImages.length)
+    setCurrentImage((current) => (current + 1) % schoolImages.length)
   }
 
   function showPreviousImage() {
     setCurrentImage(
-      (currentImage - 1 + schoolImages.length) % schoolImages.length,
+      (current) => (current - 1 + schoolImages.length) % schoolImages.length,
     )
   }
 
@@ -32,6 +32,7 @@ function AboutPage({ onBack, onAdmissions }) {
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-700 text-2xl text-white shadow-sm">
               🎓
             </span>
+
             <span className="leading-tight">
               <span className="block text-sm font-extrabold tracking-wide text-slate-950 sm:text-base">
                 ROYAL CREST
@@ -68,9 +69,9 @@ function AboutPage({ onBack, onAdmissions }) {
               </h1>
 
               <p className="mt-6 max-w-xl text-lg leading-8 text-blue-100">
-                A caring learning community where students are encouraged to
-                discover their strengths, grow in confidence, and prepare for
-                the future.
+                A welcoming learning community committed to helping pupils
+                build knowledge, confidence, good character, and the skills to
+                prepare for the future.
               </p>
 
               <button
@@ -129,12 +130,12 @@ function AboutPage({ onBack, onAdmissions }) {
           </div>
         </section>
 
-        {/* Our story */}
+        {/* School profile and history */}
         <section className="px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
-                Our story
+                Our school
               </p>
               <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">
                 A strong foundation for a bright future
@@ -143,23 +144,56 @@ function AboutPage({ onBack, onAdmissions }) {
 
             <div className="space-y-5 text-base leading-8 text-slate-600">
               <p>
-                Royal Crest International School is a community built around
-                learning, personal growth, and respect. We aim to give each
-                student the support and encouragement to take on new challenges
-                and make steady progress.
+                Royal Crest International School is a learning community in
+                Ilorin, Kwara State. The school is committed to providing pupils
+                with a supportive environment where they can develop
+                academically, socially, and personally.
               </p>
               <p>
-                We believe education is strongest when students, families, and
-                educators work together. By creating a welcoming and purposeful
-                environment, we help learners build knowledge, confidence, and
-                good character.
+                Our approach brings pupils, families, and educators together.
+                We value curiosity, respect, responsibility, and steady
+                progress, and we encourage every pupil to take pride in their
+                learning and growth.
               </p>
             </div>
           </div>
         </section>
 
-        {/* School values */}
+        {/* Class levels */}
         <section className="bg-slate-50 px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-2xl">
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
+                Our programmes
+              </p>
+              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                Learning at every stage
+              </h2>
+              <p className="mt-4 leading-7 text-slate-600">
+                Our school provides learning opportunities across nursery,
+                primary, and secondary levels.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              <ProgrammeCard
+                title="Nursery"
+                description="A caring start that supports early learning, curiosity, communication, and social development."
+              />
+              <ProgrammeCard
+                title="Primary"
+                description="A strong foundation in core subjects, positive learning habits, confidence, and personal responsibility."
+              />
+              <ProgrammeCard
+                title="Secondary"
+                description="Continued academic development and preparation for further education and future opportunities."
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* School values */}
+        <section className="px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-2xl">
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
@@ -176,76 +210,66 @@ function AboutPage({ onBack, onAdmissions }) {
 
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               <ValueCard
-                icon="📚"
                 title="Love of learning"
                 description="We encourage curiosity, thoughtful questions, and the confidence to keep learning."
               />
               <ValueCard
-                icon="🤝"
                 title="Respect and kindness"
                 description="We value considerate relationships and a welcoming environment for every learner."
               />
               <ValueCard
-                icon="🌱"
                 title="Growth and responsibility"
-                description="We help students develop confidence, independence, and care for their community."
+                description="We help pupils develop confidence, independence, and care for their community."
               />
             </div>
           </div>
         </section>
 
         {/* Mission and vision */}
-        <section className="px-5 py-20 sm:px-8 lg:py-24">
+        <section className="bg-slate-50 px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2">
             <article className="rounded-3xl border border-blue-100 bg-blue-50 p-8 sm:p-10">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">
-                🎯
-              </span>
-              <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
                 Our mission
               </p>
               <h2 className="mt-3 text-2xl font-extrabold text-slate-950">
                 Help every learner reach their potential
               </h2>
               <p className="mt-4 leading-7 text-slate-600">
-                We strive to provide a supportive learning environment that
-                encourages academic progress, personal development, and
-                responsible citizenship.
+                To provide a supportive learning environment that encourages
+                academic progress, personal development, and responsible
+                citizenship.
               </p>
             </article>
 
             <article className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-2xl">
-                ✨
-              </span>
-              <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
                 Our vision
               </p>
               <h2 className="mt-3 text-2xl font-extrabold text-slate-950">
-                Prepare students for a changing world
+                Prepare pupils for a changing world
               </h2>
               <p className="mt-4 leading-7 text-slate-600">
-                We aspire to nurture capable, compassionate learners who are
-                prepared to contribute positively wherever their future takes
-                them.
+                To nurture capable, compassionate learners who are prepared to
+                contribute positively to their communities and future
+                workplaces.
               </p>
             </article>
           </div>
         </section>
 
-        {/* Closing section */}
-        <section className="px-5 pb-20 sm:px-8">
+        {/* Admissions call to action */}
+        <section className="px-5 py-20 sm:px-8">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-3xl bg-blue-700 px-7 py-10 text-white shadow-xl shadow-blue-900/10 sm:px-12 sm:py-12 md:flex-row md:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-widest text-blue-100">
                 Royal Crest International School
               </p>
               <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
-                We look forward to welcoming you
+                We look forward to welcoming your family
               </h2>
               <p className="mt-3 max-w-2xl leading-7 text-blue-100">
-                Get in touch with our school community and begin your child’s
-                learning journey.
+                Contact us to learn more about joining our school community.
               </p>
             </div>
 
@@ -253,47 +277,78 @@ function AboutPage({ onBack, onAdmissions }) {
               onClick={onAdmissions}
               className="shrink-0 rounded-xl bg-white px-6 py-4 font-bold text-blue-800 transition hover:bg-blue-50"
             >
-              Join our school →
+              Explore admissions →
             </button>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-xl text-white">
-              🎓
-            </span>
-            <div>
-              <p className="font-bold text-slate-900">
-                Royal Crest International School
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                Learning today. Leading tomorrow.
-              </p>
-            </div>
+      <footer className="bg-blue-700 text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-3">
+          <div>
+            <h2 className="text-lg font-bold">
+              Royal Crest International School
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-blue-100">
+              14 School Road, Ilorin, Kwara State
+            </p>
           </div>
 
-          <button
-            onClick={onBack}
-            className="text-left text-sm font-semibold text-blue-700 hover:text-blue-900"
-          >
-            Return to home
-          </button>
+          <div className="space-y-2 text-sm text-blue-100">
+            <p>
+              <span className="font-semibold text-white">Phone:</span>{' '}
+              <a href="tel:08104361429" className="hover:underline">
+                08104361429
+              </a>
+            </p>
+            <p>
+              <span className="font-semibold text-white">Email:</span>{' '}
+              <a
+                href="mailto:info@Royalcrestinternationalschool.ng"
+                className="break-all hover:underline"
+              >
+                info@Royalcrestinternationalschool.ng
+              </a>
+            </p>
+            <p>
+              <span className="font-semibold text-white">Office hours:</span>{' '}
+              Monday to Friday, 8:00 am to 4:00 pm
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-2 text-sm">
+            <button
+              onClick={onBack}
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+            >
+              Return to home
+            </button>
+            <button
+              onClick={onAdmissions}
+              className="underline decoration-white/50 underline-offset-4 transition hover:text-blue-200"
+            >
+              Apply for admission
+            </button>
+          </div>
         </div>
       </footer>
     </div>
   )
 }
 
-function ValueCard({ icon, title, description }) {
+function ProgrammeCard({ title, description }) {
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
+      <h3 className="text-xl font-bold text-slate-950">{title}</h3>
+      <p className="mt-3 leading-7 text-slate-600">{description}</p>
+    </article>
+  )
+}
+
+function ValueCard({ title, description }) {
   return (
     <article className="group rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-900/5">
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-xl transition group-hover:bg-blue-100">
-        {icon}
-      </span>
-      <h3 className="mt-5 text-lg font-bold text-slate-950">{title}</h3>
+      <h3 className="text-lg font-bold text-slate-950">{title}</h3>
       <p className="mt-3 leading-7 text-slate-600">{description}</p>
     </article>
   )

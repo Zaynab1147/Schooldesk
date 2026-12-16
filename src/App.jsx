@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import WelcomePage from './pages/WelcomePage'
 import LandingPage from './pages/LandingPage'
 import AboutPage from './pages/AboutPage'
 import AuthPage from './pages/AuthPage'
@@ -8,11 +9,15 @@ import ContactPage from './pages/ContactPage'
 import PortalLoginPage from './pages/PortalLoginPage'
 
 function App() {
-  const [page, setPage] = useState('home')
+  const [page, setPage] = useState('welcome')
 
   function openDashboard(event) {
     event.preventDefault()
     setPage('dashboard')
+  }
+
+  if (page === 'welcome') {
+    return <WelcomePage onEnter={() => setPage('home')} />
   }
 
   if (page === 'signin') {
@@ -90,7 +95,6 @@ function App() {
   return (
     <LandingPage
       onSignIn={() => setPage('signin')}
-      onCreateAccount={() => setPage('signup')}
       onAbout={() => setPage('about')}
       onAdmissions={() => setPage('admissions')}
       onContact={() => setPage('contact')}
